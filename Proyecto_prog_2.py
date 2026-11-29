@@ -14,19 +14,32 @@ def Humbral (Archivo,umbral):
    
     return Mediciones_Humbral_Grafico, Ocupacion_por_estacion
 
-    
 
+def Promedio (Archivo, Canal,Cantidad):
+
+    Canal = "C01"
+    Archivo = pd.read_csv("espectro.csv")
+    Archivo["timestamp"] = pd.to_datetime(Archivo["timestamp"])
+
+    Mediciones_estacion = Archivo[Archivo["canal"] == Canal].copy()
+    Mediciones_estacion["hora"] = Mediciones_estacion["timestamp"].dt.floor("h")
+
+    Promedio = (
+        Mediciones_estacion
+        .groupby("hora")
+        .head(Cantidad)
+        .groupby("hora")["potencia_dbm"]
+        .mean()
+        )
     
-    return Mediciones_Humbral_Grafico, Ocupacion_por_estacion
+    return Promedio.tolist()
 
 def main():
 
     Archivo = pd.read_csv("espectro.csv")
-    ##print(Archivo.head())
-    umbral = -85
-    Mediciones_Humbral_Grafico, Ocupa_por_estacion = Humbral(Archivo,umbral)
-    print(Mediciones_Humbral_Grafico)
-    print(Ocupa_por_estacion)
-
+    Canal_Usuario =  "C01"
+    Ventana_Usuario = 5
+    Promedio_Grafica = Promedio(Archivo,Canal_Usuario,Ventana_Usuario)
+    print(Promedio_Grafica)
 main()
 
