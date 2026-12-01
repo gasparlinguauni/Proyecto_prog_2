@@ -6,27 +6,29 @@ import pandas
 import pandas as pd
 import numpy as np
 
-def Limpidor (Archivo):
+def Limpiador (Archivo):
 
+    ## Filtra el archivo para solo tomar mediciones validas y lo retorna
     Archivo = Archivo[Archivo["potencia_dbm"] != -900]
     Archivo = Archivo[Archivo["potencia_dbm"] <= 0]
-    Archivo = Archivo[Archivo["estado_sensor"] != "ok"]
+    Archivo = Archivo[Archivo["estado_sensor"] == "OK"]
     return Archivo
 
 
 def Mediciones (Archivo,Canal):
 
-    Mediciones_Grafica = Archivo[Archivo["canal"] == Canal]
+    ## Filtra el archivo por el canal del usuario y luego devuelve una lista con todas esas mediciones
+    Mediciones_Grafica = Archivo[Archivo["canal"] == Canal]["potencia_dbm"].tolist()
     return Mediciones_Grafica
 
 
 
 def Umbral(Archivo,Umbral,Canal):
 
-    
-    Archivo_filtado = Limpidor(Archivo)
+    ## Se limpia el archivo para poder trabajarlo
+    Archivo_filtado = Limpiador(Archivo)
 
-    Archivo_Filtado_Umbral = Archivo_filtado.copy()
+
     Archivo_Filtado_Umbral = Archivo_filtado[Archivo_filtado["potencia_dbm"] > Umbral]
 
     Ocupacion = (
@@ -35,8 +37,8 @@ def Umbral(Archivo,Umbral,Canal):
     ) * 100
 
     ## El ocupaciones es un arcihvo tipo CSV.
-    #  ek primer len son la cantidad de mediciones despues del filtro del canal del usuario.
-    #  y el ultimo len es de todas las medicones del canal del usuario antes del filtro
+    #  el primer len son la cantidad de mediciones despues del filtro del canal del usuario.
+    #  y el ultimo len es de todas las medicones que pasaron el umbral del usuario
 
     return Ocupacion,  len(Archivo_filtado[Archivo_filtado["canal"] == Canal]), len(Archivo_Filtado_Umbral[Archivo_Filtado_Umbral["canal"] == Canal])
 
@@ -61,30 +63,76 @@ def Promedio (Archivo, Canal,Cantidad):
     
     return Promedio.tolist()
 
+def Errores(Archivo,Canal):
+
+    ## Sirve para poder filtrar unicamente el canal del usuario y luego sacar el total de errores de ese canal.
+    Archivo_Canal_usuario = Archivo[Archivo["canal"] == Canal]
+
+
+    ## Sirve apra filtrar en todo el archivos todas las mediciones invalidas
+    Archivo_Mediciones_Error = Archivo[Archivo["potencia_dbm"] == -999]
+    Archivo_Potencia_Invalidas = Archivo[Archivo["potencia_dbm"] >= 0]
+    Archivo_Estado_Desactivado = Archivo[Archivo["estado_sensor"] != "OK"]
+    
+
+    
+    ## Aca se crea un archivo que usan el archivo filtrado por el canal del usuario y luego.
+    # con valores logicos condiciona el archivo con trus y false.
+    Errores_Canal_usuario = (
+        (Archivo_Canal_usuario["potencia_dbm"] == -999) |
+        (Archivo_Canal_usuario["potencia_dbm"] >= 0) |
+        (Archivo_Canal_usuario["estado_sensor"].str.strip().str.upper() != "OK")
+    )
+
+    ## Aca se suman todos los valores true para poder dar la cantidad total de errores del canal del usuario
+    Total_Errores_Usuario = Errores_Canal_usuario.sum()
+
+    ## Probrar
+    #print(Archivo_Mediciones_Error)
+    #print(Archivo_Potencia_Invalidas)
+    #print(Archivo_Estado_Desactivado)
+    #print(Total_Errores_Usuario)
+
+
+    return Archivo_Mediciones_Error, Archivo_Potencia_Invalidas, Archivo_Estado_Desactivado, Total_Errores_Usuario
+
+    
+
 def main():
 
     ##Aca van los datos que escoje el usuario
+    #Integrak estas baruables con la interfas grafica !!!!
     Archivo = pd.read_csv("espectro.csv")
-    Canal_Usuario =  "C01"
+    Canal_Usuario =  "C04"
     Ventana_Usuario = 5
     Umbral_Usuario = -85
 
     ## Aca se sacan los valores del canal que se busca graficar
     Mediciones_Graficas = Mediciones(Archivo,Canal_Usuario)
-    print (Mediciones_Graficas)
+    #print("")
+    #print ("Mediciones grafica",Mediciones_Graficas)
 
     ## aca se saca guarda como lista el promedio de las mediciones con los datos del usuario
     Promedio_Grafica = Promedio(Archivo,Canal_Usuario,Ventana_Usuario)
     ## Para Probar
-    # print(Promedio_Grafica)
+    #print("")
+    #print("Promedio Grafica",Promedio_Grafica)
 
-    Ocupacion_por_canal, Mediciones_limpias, Mediciones_totales = Umbral(Archivo,Umbral_Usuario,Canal_Usuario)
+    Ocupacion_por_canal, Mediciones_totales, Mediciones_Umbral = Umbral(Archivo,Umbral_Usuario,Canal_Usuario)
     ## Para Probar
-    # print(Ocupacion_por_canal) 
-    # print(Mediciones_totales) 
-    # print(Mediciones_limpias)
+    #print("")
+    #print("Ocupacion por canal",Ocupacion_por_canal) 
+    #print("Mediciones totales",Mediciones_totales) 
+    #print("Mediciones_Umbral",Mediciones_Umbral)
     
-    
-    
+    Archivo_Mediciones_Error, Archivo_Potencia_Invalidas, Archivo_Estado_Desactivado, Total_Errores_Usuario = Errores(Archivo,Canal_Usuario)
+
+    ## Para probar
+    #print("")
+    #print("Total_Errores_Usuario",Total_Errores_Usuario)
+    #print("Archivo_Mediciones_Error",Archivo_Mediciones_Error)
+    #print("Archivo_Potencia_Invalidas",Archivo_Potencia_Invalidas)
+    #print("Archivo_Estado_Desactivado",Archivo_Estado_Desactivado)
+
 
 main()
