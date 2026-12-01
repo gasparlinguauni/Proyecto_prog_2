@@ -46,12 +46,19 @@ def Umbral(Archivo,Umbral,Canal):
 
 def Promedio (Archivo, Canal,Cantidad):
 
-    
+    ## A la funcion el entra un archivo tipo CSV un stirng y un int
+    ## Esta linea trnasforma nuestra columpa de tiempo en un formato que pandas lo sabe leer
     Archivo["timestamp"] = pd.to_datetime(Archivo["timestamp"])
 
+    ## En este bloque lo que se hace es hacignarle a la bariable el valor del archivo CSV filtrado por el canal del usuario.
+    # Luego se filtra por horas para los pormedios que se hacen con 1 hora de difernecia entre promedios.
+    # Luego tambien se transforman la potencia que esta en dBm a wats.
+    
     Mediciones_estacion = Archivo[Archivo["canal"] == Canal].copy()
     Mediciones_estacion["hora"] = Mediciones_estacion["timestamp"].dt.floor("h")
     Mediciones_estacion["potencia_w"] = 10 ** ((Mediciones_estacion["potencia_dbm"] - 30) / 10) 
+
+    ## Se calcula el promedio por hora segun la cantidad de mediciones dichas por el usuario.
     Promedio = (
         Mediciones_estacion
         .groupby("hora")
@@ -59,8 +66,11 @@ def Promedio (Archivo, Canal,Cantidad):
         .groupby("hora")["potencia_dbm"]
         .mean()
         )
-    Mediciones_estacion["potencia_w"] = 10 * np.log10(Mediciones_estacion["potencia_w"]) + 30
     
+    # Se lleva devuelta a dBm 
+    Mediciones_estacion["potencia_w"] = 10 * np.log10(Mediciones_estacion["potencia_w"]) + 30
+
+    ##  Y retorna una lista con todas las mediciones en orden cronologico
     return Promedio.tolist()
 
 def Errores(Archivo,Canal):
