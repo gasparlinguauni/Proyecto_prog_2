@@ -5,26 +5,20 @@ import scipy
 import pandas
 import pandas as pd
 
+def Limpidor (Archivo):
+
+    Archivo = Archivo[Archivo["potencia_dbm"] != -900]
+    Archivo = Archivo[Archivo["potencia_dbm"] <= 0]
+    Archivo = Archivo[Archivo["estado_sensor"] != "ok"]
+    return Archivo
+
 
 def main():
-    Archivo = pd.read_csv("espectro.csv")
-    canal = "C01"
-    
-    Archivo["timestamp"] = pd.to_datetime(Archivo["timestamp"])
 
-    cantidad = 10
+    Canal = "C01"
+    Archivo = pd.read_csv("espectro.csv")   
 
-    Mediciones_estacion = Archivo[Archivo["canal"] == canal].copy()
-    Mediciones_estacion["hora"] = Mediciones_estacion["timestamp"].dt.floor("h")
-
-    Promedio = (
-        Mediciones_estacion
-        .groupby("hora")
-        .head(cantidad)
-        .groupby("hora")["potencia_dbm"]
-        .mean()
-        )
-    print (Promedio.tolist())
-    
+    Mediciones_Grafica = Archivo[Archivo["canal"] == Canal]
+    print(Mediciones_Grafica)
     
 main()
