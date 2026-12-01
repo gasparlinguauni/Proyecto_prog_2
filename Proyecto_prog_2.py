@@ -71,7 +71,7 @@ def main():
 
     ## Aca se sacan los valores del canal que se busca graficar
     Mediciones_Graficas = Mediciones(Archivo,Canal_Usuario)
-    ##print (Mediciones_Graficas)
+    print (Mediciones_Graficas)
 
     ## aca se saca guarda como lista el promedio de las mediciones con los datos del usuario
     Promedio_Grafica = Promedio(Archivo,Canal_Usuario,Ventana_Usuario)
