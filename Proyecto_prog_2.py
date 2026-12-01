@@ -44,7 +44,7 @@ def Umbral(Archivo,Umbral,Canal):
 
 def Promedio (Archivo, Canal,Cantidad):
 
-    Canal = "C01"
+    
     Archivo["timestamp"] = pd.to_datetime(Archivo["timestamp"])
 
     Mediciones_estacion = Archivo[Archivo["canal"] == Canal].copy()
