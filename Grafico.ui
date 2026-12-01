@@ -1,0 +1,913 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Dialog</class>
+ <widget class="QDialog" name="Dialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>801</width>
+    <height>556</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Dialog</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">color: qconicalgradient(cx:0.5, cy:0.5, angle:0, stop:0 rgba(179, 195, 226, 255), stop:1 rgba(255, 255, 255, 255));</string>
+  </property>
+  <widget class="QListView" name="listView">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>0</y>
+     <width>801</width>
+     <height>171</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">background-color: rgb(2,132,199); 
+border-radius: 16px;
+border: none;</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label">
+   <property name="geometry">
+    <rect>
+     <x>40</x>
+     <y>20</y>
+     <width>81</width>
+     <height>71</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">border-image: url(/home/gaspar/Desktop/Proyectito/antenita.png)
+</string>
+   </property>
+   <property name="text">
+    <string>l</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_2">
+   <property name="geometry">
+    <rect>
+     <x>150</x>
+     <y>10</y>
+     <width>411</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">color: rgb(255, 255, 255);
+font: 700 italic 20pt &quot;Noto Sans&quot;;</string>
+   </property>
+   <property name="text">
+    <string>Monitor de ocupacion</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_3">
+   <property name="geometry">
+    <rect>
+     <x>150</x>
+     <y>40</y>
+     <width>371</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">color: rgb(255, 255, 255);
+font: 700 20pt &quot;Noto Sans&quot;;</string>
+   </property>
+   <property name="text">
+    <string>del espectro radioelectrico.</string>
+   </property>
+  </widget>
+  <widget class="QFrame" name="frame">
+   <property name="geometry">
+    <rect>
+     <x>130</x>
+     <y>80</y>
+     <width>181</width>
+     <height>81</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame#frame {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+QLabel {
+    background-color: transparent;
+    border: none;
+}</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLabel" name="label_6">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>20</y>
+      <width>54</width>
+      <height>51</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">border-image: url(/home/gaspar/Desktop/Proyectito/barritas.png)</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_7">
+    <property name="geometry">
+     <rect>
+      <x>90</x>
+      <y>10</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    font-family: &quot;Noto Sans&quot;;
+	font: 700 14pt &quot;Noto Sans&quot;;
+    font-size: 12px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string>Canales</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_8">
+    <property name="geometry">
+     <rect>
+      <x>90</x>
+      <y>50</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>TextLabel</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="lbl_catidad_canales_grafica">
+    <property name="geometry">
+     <rect>
+      <x>90</x>
+      <y>40</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QFrame" name="frame_2">
+   <property name="geometry">
+    <rect>
+     <x>340</x>
+     <y>80</y>
+     <width>211</width>
+     <height>80</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+QFrame QLabel {
+    background-color: transparent;
+    border: none;
+}
+</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLabel" name="label_5">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>61</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">border-image: url(/home/gaspar/Desktop/Proyectito/torta.png)</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_9">
+    <property name="geometry">
+     <rect>
+      <x>70</x>
+      <y>10</y>
+      <width>141</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+	font: 700 9pt &quot;Noto Sans&quot;;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 14px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string>Ocupacion de canal</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_10">
+    <property name="geometry">
+     <rect>
+      <x>160</x>
+      <y>10</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 14px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QLabel" name="lbl_promedio_grafica">
+    <property name="geometry">
+     <rect>
+      <x>100</x>
+      <y>40</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QFrame" name="frame_3">
+   <property name="geometry">
+    <rect>
+     <x>580</x>
+     <y>80</y>
+     <width>201</width>
+     <height>80</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+QFrame QLabel {
+    background-color: transparent;
+    border: none;
+}</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLabel" name="label_4">
+    <property name="geometry">
+     <rect>
+      <x>0</x>
+      <y>10</y>
+      <width>54</width>
+      <height>51</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">border-image: url(/home/gaspar/Desktop/Proyectito/cuidado.png)</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_11">
+    <property name="geometry">
+     <rect>
+      <x>70</x>
+      <y>10</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+	font: 700 9pt &quot;Noto Sans&quot;;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}
+font: 700 11pt &quot;Noto Sans&quot;;</string>
+    </property>
+    <property name="text">
+     <string>Fallas</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="lbl_fallos_cantidad_grafica">
+    <property name="geometry">
+     <rect>
+      <x>70</x>
+      <y>40</y>
+      <width>54</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12px;
+    color: #000000;
+    background-color: transparent;
+    border: none;
+}</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QListView" name="listView_2">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>180</y>
+     <width>281</width>
+     <height>351</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">background-color: rgb(2,132,199); 
+border-radius: 16px;
+border: none;</string>
+   </property>
+  </widget>
+  <widget class="QListView" name="listView_3">
+   <property name="geometry">
+    <rect>
+     <x>300</x>
+     <y>180</y>
+     <width>501</width>
+     <height>351</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">background-color: rgb(2,132,199); 
+border-radius: 16px;
+border: none;</string>
+   </property>
+  </widget>
+  <widget class="QComboBox" name="comboBox">
+   <property name="geometry">
+    <rect>
+     <x>160</x>
+     <y>370</y>
+     <width>121</width>
+     <height>25</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QListWidget" name="listWidget">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>230</y>
+     <width>256</width>
+     <height>192</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">
+border-left-color: rgb(220, 138, 221);
+border-right-color: rgb(220, 138, 221);
+alternate-background-color: rgb(220, 138, 221);
+border-left-color: rgb(220, 138, 221);</string>
+   </property>
+  </widget>
+  <widget class="QListView" name="listView_4">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>250</y>
+     <width>256</width>
+     <height>192</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_12">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>370</y>
+     <width>151</width>
+     <height>17</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">font: 700 12pt &quot;Noto Sans&quot;;</string>
+   </property>
+   <property name="text">
+    <string>Canal Selecionado</string>
+   </property>
+  </widget>
+  <widget class="QTabWidget" name="Potencia">
+   <property name="geometry">
+    <rect>
+     <x>310</x>
+     <y>200</y>
+     <width>481</width>
+     <height>211</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QTabWidget#Potencia::pane {
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    background-color: #ffffff;
+    top: -1px;
+}
+
+QTabWidget#Potencia &gt; QWidget {
+    background-color: #ffffff;
+    border-radius: 10px;
+}
+
+QTabWidget#Potencia QTabBar::tab {
+    background-color: #e2e8f0;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+    padding: 6px 14px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    margin-right: 4px;
+}
+
+QTabWidget#Potencia QTabBar::tab:selected {
+    background-color: #ffffff;
+    color: #000000;
+    border: 4px solid #a855f7;
+    border-bottom-color: #ffffff;
+    font-weight: bold;
+}</string>
+   </property>
+   <property name="currentIndex">
+    <number>1</number>
+   </property>
+   <widget class="QWidget" name="tab">
+    <attribute name="title">
+     <string>Tab 1</string>
+    </attribute>
+    <widget class="QWidget" name="verticalLayoutWidget">
+     <property name="geometry">
+      <rect>
+       <x>0</x>
+       <y>0</y>
+       <width>481</width>
+       <height>161</height>
+      </rect>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout"/>
+    </widget>
+   </widget>
+   <widget class="QWidget" name="tab_2">
+    <attribute name="title">
+     <string>Tab 2</string>
+    </attribute>
+    <widget class="QWidget" name="verticalLayoutWidget_2">
+     <property name="geometry">
+      <rect>
+       <x>-10</x>
+       <y>0</y>
+       <width>491</width>
+       <height>161</height>
+      </rect>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_2"/>
+    </widget>
+   </widget>
+  </widget>
+  <widget class="QFrame" name="frame_4">
+   <property name="geometry">
+    <rect>
+     <x>309</x>
+     <y>419</y>
+     <width>481</width>
+     <height>101</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame {
+    background-color: #f8fafc;
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+}
+
+QFrame QLabel {
+    background-color: transparent;
+    border: none;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+}
+
+QFrame QListWidget {
+    background-color: #ffffff;
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+    padding: 4px;
+}
+
+QFrame QProgressBar {
+    background-color: #e2e8f0;
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    text-align: center;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+    min-height: 18px;
+}
+
+QFrame QProgressBar::chunk {
+    background-color: #a855f7;
+    border-radius: 10px;
+}</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+  </widget>
+  <widget class="QWidget" name="widget" native="true">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>210</y>
+     <width>281</width>
+     <height>151</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QWidget {
+    background-color: transparent;
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+}</string>
+   </property>
+   <widget class="QLabel" name="label_13">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>111</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #ffffff;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+}</string>
+    </property>
+    <property name="text">
+     <string>Archivo CSV</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_15">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>40</y>
+      <width>221</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #ffffff;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+}</string>
+    </property>
+    <property name="text">
+     <string>Umbral de potencia (dBm)</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_16">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>70</y>
+      <width>181</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #ffffff;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+}</string>
+    </property>
+    <property name="text">
+     <string>Ventana prom. Movil</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="pushButton">
+    <property name="geometry">
+     <rect>
+      <x>0</x>
+      <y>110</y>
+      <width>281</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">alternate-background-color: rgb(220, 138, 221);
+font: 700 italic 11pt &quot;Noto Sans&quot;;
+background-color: rgb(220, 138, 221);</string>
+    </property>
+    <property name="text">
+     <string>Analizar</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="lineEdit">
+    <property name="geometry">
+     <rect>
+      <x>100</x>
+      <y>10</y>
+      <width>113</width>
+      <height>25</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLineEdit {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+    padding: 2px 4px;
+}</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="pushButton_2">
+    <property name="geometry">
+     <rect>
+      <x>220</x>
+      <y>10</y>
+      <width>51</width>
+      <height>21</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QPushButton {
+    background-color: #f8fafc;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+    padding: 2px 6px;
+}
+
+QPushButton:hover {
+    background-color: #e2e8f0;
+}
+
+QPushButton:pressed {
+    background-color: #cbd5e1;
+}</string>
+    </property>
+    <property name="text">
+     <string>...</string>
+    </property>
+   </widget>
+   <widget class="QDoubleSpinBox" name="doubleSpinBox">
+    <property name="geometry">
+     <rect>
+      <x>210</x>
+      <y>40</y>
+      <width>62</width>
+      <height>26</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QDoubleSpinBox {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+    padding: 2px 4px;
+}</string>
+    </property>
+   </widget>
+   <widget class="QSpinBox" name="spinBox">
+    <property name="geometry">
+     <rect>
+      <x>200</x>
+      <y>70</y>
+      <width>42</width>
+      <height>26</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QSpinBox {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+    padding: 2px 4px;
+}</string>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QLabel" name="label_14">
+   <property name="geometry">
+    <rect>
+     <x>30</x>
+     <y>190</y>
+     <width>231</width>
+     <height>17</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel {
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 14pt;
+    font-weight: bold;
+    background-color: transparent;
+}</string>
+   </property>
+   <property name="text">
+    <string>Paremetros de analisis</string>
+   </property>
+  </widget>
+  <widget class="QFrame" name="frame_informe">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>410</y>
+     <width>281</width>
+     <height>111</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame#frame_informe {
+    background-color: #f8fafc;
+    border: 4px solid #a855f7;
+    border-radius: 10px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 12pt;
+    padding: 4px;
+}
+
+QFrame#frame_informe QLabel {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 11pt;
+}</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLabel" name="label_17">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>261</width>
+      <height>91</height>
+     </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    background-color: transparent;
+    border: none;
+    color: #000000;
+    font-family: &quot;Noto Sans&quot;;
+    font-size: 13pt;
+    font-weight: bold;
+}</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+  </widget>
+  <zorder>listView_4</zorder>
+  <zorder>listWidget</zorder>
+  <zorder>listView</zorder>
+  <zorder>label</zorder>
+  <zorder>label_2</zorder>
+  <zorder>label_3</zorder>
+  <zorder>frame</zorder>
+  <zorder>frame_2</zorder>
+  <zorder>frame_3</zorder>
+  <zorder>listView_2</zorder>
+  <zorder>listView_3</zorder>
+  <zorder>comboBox</zorder>
+  <zorder>label_12</zorder>
+  <zorder>Potencia</zorder>
+  <zorder>frame_4</zorder>
+  <zorder>label_14</zorder>
+  <zorder>widget</zorder>
+  <zorder>frame_informe</zorder>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
