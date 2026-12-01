@@ -9,8 +9,8 @@ import numpy as np
 def Limpiador (Archivo):
 
     ## Filtra el archivo para solo tomar mediciones validas y lo retorna
-    Archivo = Archivo[Archivo["potencia_dbm"] != -900]
-    Archivo = Archivo[Archivo["potencia_dbm"] <= 0]
+    Archivo = Archivo[Archivo["potencia_dbm"] != -999]
+    Archivo = Archivo[Archivo["potencia_dbm"] < 0]
     Archivo = Archivo[Archivo["estado_sensor"] == "OK"]
     return Archivo
 
@@ -106,7 +106,56 @@ def Errores(Archivo,Canal):
 
     return Archivo_Mediciones_Error, Archivo_Potencia_Invalidas, Archivo_Estado_Desactivado, Total_Errores_Usuario
 
+def Estados(Archivo,Canal,umbral_dbm):
+        ## Idea general para un canal
+
+    cantidad_de_mediciones_totales = len(Archivo[Archivo["canal"] == Canal])
+    cantidad_de_mediciones_limpias = len(Limpiador(Archivo[Archivo["canal"] == Canal]))
+
+
+    if (cantidad_de_mediciones_totales > 0):
+        ##
+        if (((cantidad_de_mediciones_totales - cantidad_de_mediciones_limpias) / cantidad_de_mediciones_totales) > 0.10):
+                print("Reportes Faltantes")
+
+
+    Ocupacion_de_estaciones = Umbral(Archivo, umbral_dbm,Canal)[0]
+    Ocupacion_de_estaciones = Ocupacion_de_estaciones.loc[Canal]
+
+    if ((Ocupacion_de_estaciones)>50):
+         return "Ocupacion Persistente"
     
+    Mediciones_Canal = Archivo[Archivo["canal"] == Canal].copy()
+
+    Mediciones_Canal["hora"] = pd.to_datetime(Mediciones_Canal["timestamp"]).dt.hour
+
+    Cantidad_Mediciones_Dia = Mediciones_Canal[
+        (Mediciones_Canal["hora"] >= 6) &
+        (Mediciones_Canal["hora"] < 18)
+    ]
+
+    Cantidad_Mediciones_Noche = Mediciones_Canal[
+        (Mediciones_Canal["hora"] >= 18) |
+        (Mediciones_Canal["hora"] < 6)
+    ]
+
+
+    if (len(Cantidad_Mediciones_Dia) > len(Cantidad_Mediciones_Noche)):
+        return "Actividad Horaria"
+    else:
+        return "actividad Nocturna"
+
+def Estados_Todos(Archivo, Umbral_Usuario):
+
+    Lista_Estados = []
+
+    Canales = Archivo["canal"].unique()
+
+    for Canal in Canales:
+        Estado_Canal = Estados(Archivo, Canal, Umbral_Usuario)
+        Lista_Estados.append(Estado_Canal)
+
+    return Lista_Estados
 
 def main():
 
@@ -143,6 +192,10 @@ def main():
     #print("Archivo_Mediciones_Error",Archivo_Mediciones_Error)
     #print("Archivo_Potencia_Invalidas",Archivo_Potencia_Invalidas)
     #print("Archivo_Estado_Desactivado",Archivo_Estado_Desactivado)
+
+
+    Lista = Estados_Todos(Archivo, Umbral_Usuario)
+    
 
 
 main()
