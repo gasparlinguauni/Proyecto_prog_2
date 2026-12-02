@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 
 
 def Limpiador(Archivo):
-    """Filtra el archivo para solo tomar mediciones válidas y lo retorna."""
+    #Filtra el archivo para solo tomar mediciones válidas y lo retorna.#
     Archivo = Archivo[Archivo["potencia_dbm"] != -900]
     Archivo = Archivo[Archivo["potencia_dbm"] <= 0]
     Archivo = Archivo[Archivo["potencia_dbm"] != -999]
@@ -30,13 +30,13 @@ def Limpiador(Archivo):
 
 
 def Mediciones(Archivo, Canal):
-    """Filtra el archivo por el canal del usuario y devuelve una lista con sus mediciones."""
+    #Filtra el archivo por el canal del usuario y devuelve una lista con sus mediciones.#
     Mediciones_Grafica = Archivo[Archivo["canal"] == Canal]["potencia_dbm"].tolist()
     return Mediciones_Grafica
 
 
 def Umbral(Archivo, Umbral, Canal):
-    """Calcula la ocupación porcentual por canal y los conteos para el canal elegido."""
+    #Calcula la ocupación porcentual por canal y los conteos para el canal elegido.#
     Archivo_filtado = Limpiador(Archivo)
     Archivo_Filtado_Umbral = Archivo_filtado[Archivo_filtado["potencia_dbm"] > Umbral]
 
@@ -53,7 +53,7 @@ def Umbral(Archivo, Umbral, Canal):
 
 
 def Promedio(Archivo, Canal, Cantidad):
-    """Calcula el promedio de potencia por hora según 'Cantidad' de mediciones."""
+    #Calcula el promedio de potencia por hora según 'Cantidad' de mediciones.#
     if Cantidad < 1:
         Cantidad = 1
 
@@ -80,7 +80,7 @@ def Promedio(Archivo, Canal, Cantidad):
 
 
 def Errores(Archivo, Canal):
-    """Filtra mediciones inválidas en todo el archivo y cuenta errores del canal."""
+    #Filtra mediciones inválidas en todo el archivo y cuenta errores del canal.#
     Archivo_Canal_usuario = Archivo[Archivo["canal"] == Canal]
 
     Archivo_Mediciones_Error = Archivo[Archivo["potencia_dbm"] == -999]
@@ -103,7 +103,7 @@ def Errores(Archivo, Canal):
 
 
 def Estados(Archivo, Canal, umbral_dbm):
-    """Determina el estado operativo y de ocupación para un canal."""
+    #Determina el estado operativo y de ocupación para un canal.#
     df_canal_raw = Archivo[Archivo["canal"] == Canal]
     cantidad_de_mediciones_totales = len(df_canal_raw)
     cantidad_de_mediciones_limpias = len(Limpiador(df_canal_raw))
@@ -134,7 +134,7 @@ def Estados(Archivo, Canal, umbral_dbm):
 
 
 def Estados_Todos(Archivo, Umbral_Usuario):
-    """Devuelve la lista de estados para todos los canales del archivo."""
+    #Devuelve la lista de estados para todos los canales del archivo.#
     Lista_Estados = []
     Canales = Archivo["canal"].dropna().unique()
 
@@ -146,6 +146,7 @@ def Estados_Todos(Archivo, Umbral_Usuario):
 
 
 class CanvasGrafico(FigureCanvasQTAgg):
+    
     def __init__(self, width=4.6, height=1.6, dpi=100):
         self.fig = Figure(figsize=(width, height), dpi=dpi)
         self.ax = self.fig.add_subplot(111)
@@ -154,21 +155,29 @@ class CanvasGrafico(FigureCanvasQTAgg):
 
 
 class VentanaPrincipal:
+    #Constructor:Muestra la ventana y prepara los componentes 
     def __init__(self, ui_path: str):
+        #Carga la interfaz grafica
         self.window = self._cargar_ui(ui_path)
+        #Almacena los datos del archiivo Espectro.CSV
         self.df: pd.DataFrame | None = None
-
+        #Se crean los graficos de potencia y ocupacion
         self.canvas_potencia = CanvasGrafico(width=4.6, height=1.6, dpi=100)
         self.canvas_ocupacion = CanvasGrafico(width=4.6, height=1.6, dpi=100)
+        #Coloca los graficos dentro de la interfaz layaout
         self.window.verticalLayout.addWidget(self.canvas_potencia)
         self.window.verticalLayout_2.addWidget(self.canvas_ocupacion)
-
+        #Configuracion de controles y cambios
         self._configurar_controles()
         self._conectar_senales()
-
+    #Carga la interfaz  grafica
     def _cargar_ui(self, ui_path: str):
+        #Se crea el cargador de archvio
         loader = QUiLoader()
+        #Se obtine el archivo 
         ui_file = QFile(ui_path)
+        #Se intenta abrir el archivo en modo lectura,si esta correcto se abre,
+        #si no, mandara un mensaje. 
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
             raise FileNotFoundError(f"No se pudo abrir {ui_path}")
         win = loader.load(ui_file)
@@ -178,17 +187,23 @@ class VentanaPrincipal:
         return win
 
     def _configurar_controles(self):
+        #Coloca el titulo de la ventana 
         self.window.setWindowTitle("Monitor de Ocupación del Espectro Radioeléctrico")
-
-        self.window.doubleSpinBox.setRange(-200.0, 20.0)
+        #Configura el umbral de potencia
+        #permitiendo de un rango de -200 a 0 dBm, sin incluirlo  
+        self.window.doubleSpinBox.setRange(-999.0,0)
+        #Se establece una cifra decimal 
         self.window.doubleSpinBox.setDecimals(1)
+        #El valor inicial del umbral
         self.window.doubleSpinBox.setValue(-85.0)
-
+        
+        # Configuración de la ventana utilizada para calcular promedios.
         self.window.spinBox.setRange(1, 10000)
+        #Valor incial de la ventana promedio 
         self.window.spinBox.setValue(5)
-
+        #Se configura la tabla donde mostrara los resultados 
         self._configurar_frame_4()
-
+        #Verifica si existe el archivo
         ruta_default = Path("espectro.csv")
         if ruta_default.exists():
             self.window.lineEdit.setText(str(ruta_default.resolve()))
@@ -197,30 +212,43 @@ class VentanaPrincipal:
         self._aplicar_estilos_lectura()
 
     def _configurar_frame_4(self):
+        # Se comprueba si el contenedor ya tiene un diseño establecido
         if self.window.frame_4.layout() is None:
+            #Se crea el diseño vertical para colocar la tabla 
             layout_f4 = QVBoxLayout(self.window.frame_4)
+            #Los margenes de la tabla 
             layout_f4.setContentsMargins(6, 6, 6, 6)
+            #Se establace la separacion de los elementos
             layout_f4.setSpacing(0)
         else:
+            #Si ya existe el diseño se reutiliza
             layout_f4 = self.window.frame_4.layout()
-
+        #Se crea la tabla donde mostrara los resultados de cada canal
         self.tabla_estados = QTableWidget(self.window.frame_4)
+        #Se establecen las cuatro columnas
         self.tabla_estados.setColumnCount(4)
+        # Se les coloca los nombres
         self.tabla_estados.setHorizontalHeaderLabels(
             ["Canal", "Ocupación", "Errores", "Estado"]
         )
         self.tabla_estados.verticalHeader().setVisible(False)
+        #Se impide que el usuario cambie los datos de la tabla
         self.tabla_estados.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        #Al tocar una celda, seleciona toda una fila
         self.tabla_estados.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        #Colores para la mejor visualizacion
         self.tabla_estados.setAlternatingRowColors(True)
-
+        #Obtiene el encabezado horizontal de la tabla
         header = self.tabla_estados.horizontalHeader()
+        #Las columnas se ajustan a los datos
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
 
+        #Toda la parte visual de la tabla
         self.tabla_estados.setStyleSheet("""
+            
             QTableWidget {
                 background-color: #ffffff;
                 alternate-background-color: #f8fafc;
@@ -252,7 +280,9 @@ class VentanaPrincipal:
         layout_f4.addWidget(self.tabla_estados)
 
     def _aplicar_estilos_lectura(self):
+        #El selector de canales
         combo = self.window.comboBox
+        #Lo estetico 
         combo.setStyleSheet("""
             QComboBox {
                 background-color: #ffffff;
@@ -271,21 +301,23 @@ class VentanaPrincipal:
                 selection-color: #ffffff;
             }
         """)
-
+        #Se obtiene la paleta de colores del selector
         pal = combo.palette()
         pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.WindowText, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.ButtonText, QColor(Qt.GlobalColor.black))
+        #Se coloca fondo blanco 
         pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
         pal.setColor(QPalette.ColorRole.Button, QColor(Qt.GlobalColor.white))
+        #Se aplica la paleta de colores 
         combo.setPalette(pal)
-
+        # Se obtiene la vista desplegable del selector.
         vista = combo.view()
-        v_pal = vista.palette()
+        #Se configura los colores 
         v_pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
         v_pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
         vista.setPalette(v_pal)
-
+        #Se personaliza el estilo
         self.window.label_17.setStyleSheet("""
             QLabel {
                 background-color: transparent;
@@ -298,19 +330,25 @@ class VentanaPrincipal:
         """)
 
     def _conectar_senales(self):
+        #Conecta con el boton de busqueda con la seleccion del archivo CSv
         self.window.pushButton_2.clicked.connect(self.buscar_csv)
         self.window.pushButton.clicked.connect(self.ejecutar_analisis)
+        #Actualiza los graficos, cuando cambia el canal que se selecciono 
         self.window.comboBox.currentTextChanged.connect(self.actualizar_grafico)
 
     def buscar_csv(self):
+        # Abre el explorador de archivos para seleccionar un CSV
         archivo, _ = QFileDialog.getOpenFileName(
             self.window,
             "Seleccionar archivo CSV",
             "",
             "Archivos CSV (*.csv);;Todos los archivos (*)",
         )
+        #Si se abre, se procesa su ubicacion 
         if archivo:
+            #Se muestra la ruta
             self.window.lineEdit.setText(archivo)
+            #Carga el archivo 
             self._cargar_csv(archivo, mostrar_error=True)
 
     def _cargar_csv(self, ruta: str, mostrar_error: bool = True) -> bool:
