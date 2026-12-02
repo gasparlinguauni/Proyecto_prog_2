@@ -202,7 +202,7 @@ class VentanaPrincipal:
         self.window.doubleSpinBox.setDecimals(1)
         #El valor inicial del umbral
         self.window.doubleSpinBox.setValue(-85.0)
-        
+
         # Configuración de la ventana utilizada para calcular promedios.
         self.window.spinBox.setRange(1, 10000)
         #Valor incial de la ventana promedio 
@@ -287,8 +287,10 @@ class VentanaPrincipal:
      # APLICACIÓN DE ESTILOS VISUALES
     # APLICACIÓN DE ESTILOS VISUALES
     def _aplicar_estilos_lectura(self):
+        #El selector de canales
         # El selector de canales
         combo = self.window.comboBox
+        #Lo estetico 
 
         # Estética del selector
         combo.setStyleSheet("""
@@ -309,20 +311,25 @@ class VentanaPrincipal:
                 selection-color: #ffffff;
             }
         """)
+        #Se obtiene la paleta de colores del selector
 
         # Se obtiene la paleta de colores del selector
         pal = combo.palette()
         pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.WindowText, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.ButtonText, QColor(Qt.GlobalColor.black))
+        #Se coloca fondo blanco 
         pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
         pal.setColor(QPalette.ColorRole.Button, QColor(Qt.GlobalColor.white))
+        #Se aplica la paleta de colores 
 
         # Se aplica la paleta
         combo.setPalette(pal)
+        # Se obtiene la vista desplegable del selector.
 
         # Se obtiene la vista desplegable del selector
         vista = combo.view()
+        #Se configura los colores 
 
         # Se obtiene la paleta de colores de la lista desplegable
         v_pal = vista.palette()
@@ -333,6 +340,7 @@ class VentanaPrincipal:
 
         # Se aplica la paleta
         vista.setPalette(v_pal)
+        #Se personaliza el estilo
 
         # Se personaliza el estilo de la etiqueta
         self.window.label_17.setStyleSheet("""
@@ -367,6 +375,7 @@ class VentanaPrincipal:
             self.window.lineEdit.setText(archivo)
             #Carga el archivo 
             self._cargar_csv(archivo, mostrar_error=True)
+    # LECTURA Y PROCESAMIENTO INICIAL DEL CSV
 
     # LECTURA Y PROCESAMIENTO INICIAL DEL CSV   
     def _cargar_csv(self, ruta: str, mostrar_error: bool = True) -> bool:
@@ -385,12 +394,14 @@ class VentanaPrincipal:
                 #Si ocurre un error, lo anuncia
                 QMessageBox.critical(self.window, "Error al leer CSV", str(exc))
             return False
+
         #Se guardan los datos
         self.df = df
         # Se obtienen los canales disponibles
         # Se eliminan valores nulos, se convierten a texto
         # y se eliminan los canales repetidos
         canales = sorted(self.df["canal"].dropna().astype(str).unique().tolist())
+
         #Se guarda el canal que estaba seleccionado anteriormente
         canal_previo = self.window.comboBox.currentText()
         #Se bloquea las señales del selector temporalmente 
@@ -408,9 +419,11 @@ class VentanaPrincipal:
             self.window.comboBox.setCurrentText(canal_previo)
             #Se habilitan las señales
         self.window.comboBox.blockSignals(False)
+
         # Se actualiza la cantidad de canales, que ahora mostrara en la pantalla
         self.window.lbl_catidad_canales_grafica.setText(str(len(canales)))
         return True
+
     # EJECUCIÓN DEL ANÁLISIS
     def ejecutar_analisis(self):
         ruta = self.window.lineEdit.text().strip()
@@ -518,9 +531,12 @@ class VentanaPrincipal:
 def main():
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyle("Fusion")
+
     ui_path = str(Path(__file__).with_name("Grafico.ui"))
+
     gui = VentanaPrincipal(ui_path)
     gui.window.show()
+
     sys.exit(app.exec())
 
 
