@@ -5,122 +5,179 @@ import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
-from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtCore import QFile, QIODevice, Qt
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QHeaderView,
+    QMessageBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
 
 
-def limpiador(df: pd.DataFrame) -> pd.DataFrame:
-    """Filtra mediciones válidas del CSV."""
-    estado_ok = df["estado_sensor"].astype(str).str.strip().str.upper() == "OK"
-    filtrado = df[
-        estado_ok
-        & (df["potencia_dbm"] != -900)
-        & (df["potencia_dbm"] != -999)
-        & (df["potencia_dbm"] < 0)
-    ].copy()
-    return filtrado
+def Limpiador(Archivo):
+    """Filtra el archivo para solo tomar mediciones válidas y lo retorna."""
+    Archivo = Archivo[Archivo["potencia_dbm"] != -900]
+    Archivo = Archivo[Archivo["potencia_dbm"] <= 0]
+    Archivo = Archivo[Archivo["potencia_dbm"] != -999]
+    Archivo = Archivo[Archivo["potencia_dbm"] < 0]
+    Archivo = Archivo[Archivo["estado_sensor"] == "OK"]
+    return Archivo
 
 
-def mediciones_canal(df: pd.DataFrame, canal: str) -> list[float]:
-    """Devuelve las mediciones de potencia en dBm para un canal."""
-    return df[df["canal"] == canal]["potencia_dbm"].tolist()
+def Mediciones(Archivo, Canal):
+    """Filtra el archivo por el canal del usuario y devuelve una lista con sus mediciones."""
+    Mediciones_Grafica = Archivo[Archivo["canal"] == Canal]["potencia_dbm"].tolist()
+    return Mediciones_Grafica
 
 
-def calcular_umbral(
-    df: pd.DataFrame, umbral: float, canal: str
-) -> tuple[pd.Series, int, int]:
-    """Calcula el porcentaje de ocupación por canal y conteos del canal elegido."""
-    df_limpio = limpiador(df)
-    totales_por_canal = df_limpio.groupby("canal").size()
+def Umbral(Archivo, Umbral, Canal):
+    """Calcula la ocupación porcentual por canal y los conteos para el canal elegido."""
+    Archivo_filtado = Limpiador(Archivo)
+    Archivo_Filtado_Umbral = Archivo_filtado[Archivo_filtado["potencia_dbm"] > Umbral]
 
-    df_umbral = df_limpio[df_limpio["potencia_dbm"] > umbral]
-    superan_por_canal = df_umbral.groupby("canal").size().reindex(totales_por_canal.index, fill_value=0)
+    Ocupacion = (
+        Archivo_Filtado_Umbral.groupby("canal").size()
+        / Archivo_filtado.groupby("canal").size()
+    ) * 100
 
-    ocupacion = (superan_por_canal / totales_por_canal.replace(0, np.nan)) * 100
-    ocupacion = ocupacion.fillna(0.0)
+    return (
+        Ocupacion,
+        len(Archivo_filtado[Archivo_filtado["canal"] == Canal]),
+        len(Archivo_Filtado_Umbral[Archivo_Filtado_Umbral["canal"] == Canal]),
+    )
 
-    total_canal = int(totales_por_canal.get(canal, 0))
-    umbral_canal = int(superan_por_canal.get(canal, 0))
-    return ocupacion, total_canal, umbral_canal
 
+def Promedio(Archivo, Canal, Cantidad):
+    """Calcula el promedio de potencia por hora según 'Cantidad' de mediciones."""
+    if Cantidad < 1:
+        Cantidad = 1
 
-def calcular_promedio(df: pd.DataFrame, canal: str, cantidad: int) -> list[float]:
-    """Calcula el promedio de potencia por hora tomando hasta 'cantidad' muestras."""
-    if cantidad < 1:
-        cantidad = 1
+    Archivo = Archivo.copy()
+    Archivo["timestamp"] = pd.to_datetime(Archivo["timestamp"], errors="coerce")
 
-    df_canal = df[df["canal"] == canal].copy()
-    if df_canal.empty:
+    Mediciones_estacion = Archivo[Archivo["canal"] == Canal].copy()
+    if Mediciones_estacion.empty:
         return []
 
-    df_canal["timestamp"] = pd.to_datetime(df_canal["timestamp"], errors="coerce")
-    df_canal = df_canal.dropna(subset=["timestamp"]).sort_values("timestamp")
-    df_canal["hora"] = df_canal["timestamp"].dt.floor("h")
+    Mediciones_estacion["hora"] = Mediciones_estacion["timestamp"].dt.floor("h")
+    Mediciones_estacion["potencia_w"] = 10 ** ((Mediciones_estacion["potencia_dbm"] - 30) / 10)
 
-    promedio = (
-        df_canal.groupby("hora", as_index=True)
-        .head(cantidad)
+    Promedio_serie = (
+        Mediciones_estacion
+        .groupby("hora")
+        .head(Cantidad)
         .groupby("hora")["potencia_dbm"]
         .mean()
     )
-    return promedio.tolist()
+
+    Mediciones_estacion["potencia_w"] = 10 * np.log10(Mediciones_estacion["potencia_w"]) + 30
+    return Promedio_serie.tolist()
 
 
-def calcular_errores(
-    df: pd.DataFrame, canal: str
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
-    """Identifica mediciones anómalas y cuenta errores del canal seleccionado."""
-    estado_ok = df["estado_sensor"].astype(str).str.strip().str.upper() == "OK"
+def Errores(Archivo, Canal):
+    """Filtra mediciones inválidas en todo el archivo y cuenta errores del canal."""
+    Archivo_Canal_usuario = Archivo[Archivo["canal"] == Canal]
 
-    mediciones_error = df[df["potencia_dbm"] == -999]
-    potencias_invalidas = df[df["potencia_dbm"] >= 0]
-    estado_desactivado = df[~estado_ok]
+    Archivo_Mediciones_Error = Archivo[Archivo["potencia_dbm"] == -999]
+    Archivo_Potencia_Invalidas = Archivo[Archivo["potencia_dbm"] >= 0]
+    Archivo_Estado_Desactivado = Archivo[Archivo["estado_sensor"] != "OK"]
 
-    df_canal = df[df["canal"] == canal]
-    estado_canal_ok = df_canal["estado_sensor"].astype(str).str.strip().str.upper() == "OK"
-    errores_canal = (
-        (df_canal["potencia_dbm"] == -999)
-        | (df_canal["potencia_dbm"] >= 0)
-        | (~estado_canal_ok)
+    Errores_Canal_usuario = (
+        (Archivo_Canal_usuario["potencia_dbm"] == -999)
+        | (Archivo_Canal_usuario["potencia_dbm"] >= 0)
+        | (Archivo_Canal_usuario["estado_sensor"].astype(str).str.strip().str.upper() != "OK")
     )
-    total_errores_usuario = int(errores_canal.sum())
 
-    return mediciones_error, potencias_invalidas, estado_desactivado, total_errores_usuario
+    Total_Errores_Usuario = int(Errores_Canal_usuario.sum())
+    return (
+        Archivo_Mediciones_Error,
+        Archivo_Potencia_Invalidas,
+        Archivo_Estado_Desactivado,
+        Total_Errores_Usuario,
+    )
 
 
-class MplCanvas(FigureCanvasQTAgg):
-    """Canvas de Matplotlib embebido en un layout de Qt."""
+def Estados(Archivo, Canal, umbral_dbm):
+    """Determina el estado operativo y de ocupación para un canal."""
+    df_canal_raw = Archivo[Archivo["canal"] == Canal]
+    cantidad_de_mediciones_totales = len(df_canal_raw)
+    cantidad_de_mediciones_limpias = len(Limpiador(df_canal_raw))
 
-    def __init__(self, width: float = 5.0, height: float = 2.0, dpi: int = 100):
+    if cantidad_de_mediciones_totales > 0:
+        if ((cantidad_de_mediciones_totales - cantidad_de_mediciones_limpias) / cantidad_de_mediciones_totales) > 0.10:
+            print("Reportes Faltantes")
+
+    Ocupacion_de_estaciones = Umbral(Archivo, umbral_dbm, Canal)[0]
+    ocupacion_canal = float(Ocupacion_de_estaciones.get(Canal, 0.0))
+
+    if ocupacion_canal > 50:
+        return "Ocupacion Persistente"
+
+    Mediciones_Canal = df_canal_raw.copy()
+    Mediciones_Canal["hora"] = pd.to_datetime(Mediciones_Canal["timestamp"], errors="coerce").dt.hour
+
+    Cantidad_Mediciones_Dia = Mediciones_Canal[
+        (Mediciones_Canal["hora"] >= 6) & (Mediciones_Canal["hora"] < 18)
+    ]
+    Cantidad_Mediciones_Noche = Mediciones_Canal[
+        (Mediciones_Canal["hora"] >= 18) | (Mediciones_Canal["hora"] < 6)
+    ]
+
+    if len(Cantidad_Mediciones_Dia) > len(Cantidad_Mediciones_Noche):
+        return "Actividad Horaria"
+    return "actividad Nocturna"
+
+
+def Estados_Todos(Archivo, Umbral_Usuario):
+    """Devuelve la lista de estados para todos los canales del archivo."""
+    Lista_Estados = []
+    Canales = Archivo["canal"].dropna().unique()
+
+    for Canal in Canales:
+        Estado_Canal = Estados(Archivo, Canal, Umbral_Usuario)
+        Lista_Estados.append(Estado_Canal)
+
+    return Lista_Estados
+
+
+class CanvasGrafico(FigureCanvasQTAgg):
+    def __init__(self, width=4.6, height=1.6, dpi=100):
         self.fig = Figure(figsize=(width, height), dpi=dpi)
         self.ax = self.fig.add_subplot(111)
         super().__init__(self.fig)
         self.fig.tight_layout()
 
 
-class MonitorEspectroApp:
+class VentanaPrincipal:
     def __init__(self, ui_path: str):
-        self.app = QApplication.instance() or QApplication(sys.argv)
         self.window = self._cargar_ui(ui_path)
         self.df: pd.DataFrame | None = None
 
+        self.canvas_potencia = CanvasGrafico(width=4.6, height=1.6, dpi=100)
+        self.canvas_ocupacion = CanvasGrafico(width=4.6, height=1.6, dpi=100)
+        self.window.verticalLayout.addWidget(self.canvas_potencia)
+        self.window.verticalLayout_2.addWidget(self.canvas_ocupacion)
+
         self._configurar_controles()
-        self._configurar_graficos()
         self._conectar_senales()
 
     def _cargar_ui(self, ui_path: str):
         loader = QUiLoader()
         ui_file = QFile(ui_path)
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise FileNotFoundError(f"No se pudo abrir el archivo UI: {ui_path}")
-        window = loader.load(ui_file)
+            raise FileNotFoundError(f"No se pudo abrir {ui_path}")
+        win = loader.load(ui_file)
         ui_file.close()
-        if window is None:
-            raise RuntimeError("QUiLoader devolvió None al cargar Grafico.ui")
-        return window
+        if win is None:
+            raise RuntimeError("No se pudo cargar Grafico.ui")
+        return win
 
-    def _configurar_controles(self) -> None:
+    def _configurar_controles(self):
         self.window.setWindowTitle("Monitor de Ocupación del Espectro Radioeléctrico")
 
         self.window.doubleSpinBox.setRange(-200.0, 20.0)
@@ -130,30 +187,125 @@ class MonitorEspectroApp:
         self.window.spinBox.setRange(1, 10000)
         self.window.spinBox.setValue(5)
 
-        ruta_defecto = Path("espectro.csv")
-        if ruta_defecto.exists():
-            self.window.lineEdit.setText(str(ruta_defecto.resolve()))
-            self._cargar_csv(str(ruta_defecto.resolve()), mostrar_error=False)
+        self._configurar_frame_4()
 
-    def _configurar_graficos(self) -> None:
-        self.canvas_potencia = MplCanvas(width=4.6, height=1.6, dpi=100)
-        self.window.verticalLayout.addWidget(self.canvas_potencia)
+        ruta_default = Path("espectro.csv")
+        if ruta_default.exists():
+            self.window.lineEdit.setText(str(ruta_default.resolve()))
+            self._cargar_csv(str(ruta_default.resolve()), mostrar_error=False)
 
-        self.canvas_ocupacion = MplCanvas(width=4.6, height=1.6, dpi=100)
-        self.window.verticalLayout_2.addWidget(self.canvas_ocupacion)
+        self._aplicar_estilos_lectura()
 
-    def _conectar_senales(self) -> None:
-        self.window.pushButton_2.clicked.connect(self.seleccionar_archivo)
-        self.window.pushButton.clicked.connect(self.analizar)
-        self.window.comboBox.currentTextChanged.connect(self.actualizar_vista_canal)
-        self.window.lineEdit.editingFinished.connect(
-            lambda: self._cargar_csv(self.window.lineEdit.text().strip(), mostrar_error=False)
+    def _configurar_frame_4(self):
+        if self.window.frame_4.layout() is None:
+            layout_f4 = QVBoxLayout(self.window.frame_4)
+            layout_f4.setContentsMargins(6, 6, 6, 6)
+            layout_f4.setSpacing(0)
+        else:
+            layout_f4 = self.window.frame_4.layout()
+
+        self.tabla_estados = QTableWidget(self.window.frame_4)
+        self.tabla_estados.setColumnCount(4)
+        self.tabla_estados.setHorizontalHeaderLabels(
+            ["Canal", "Ocupación", "Errores", "Estado"]
         )
+        self.tabla_estados.verticalHeader().setVisible(False)
+        self.tabla_estados.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.tabla_estados.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.tabla_estados.setAlternatingRowColors(True)
 
-    def seleccionar_archivo(self) -> None:
+        header = self.tabla_estados.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+
+        self.tabla_estados.setStyleSheet("""
+            QTableWidget {
+                background-color: #ffffff;
+                alternate-background-color: #f8fafc;
+                color: #000000;
+                border: none;
+                gridline-color: #cbd5e1;
+                font-family: "Noto Sans";
+                font-size: 9pt;
+            }
+            QTableWidget::item {
+                color: #000000;
+                padding: 2px 4px;
+            }
+            QTableWidget::item:selected {
+                background-color: #a855f7;
+                color: #ffffff;
+            }
+            QHeaderView::section {
+                background-color: #0284c7;
+                color: #ffffff;
+                font-family: "Noto Sans";
+                font-size: 9pt;
+                font-weight: bold;
+                border: none;
+                padding: 3px 4px;
+            }
+        """)
+
+        layout_f4.addWidget(self.tabla_estados)
+
+    def _aplicar_estilos_lectura(self):
+        combo = self.window.comboBox
+        combo.setStyleSheet("""
+            QComboBox {
+                background-color: #ffffff;
+                color: #000000;
+                border: 2px solid #0284c7;
+                border-radius: 4px;
+                padding: 2px 6px;
+                font-family: "Noto Sans";
+                font-size: 11pt;
+                font-weight: 600;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #ffffff;
+                color: #000000;
+                selection-background-color: #a855f7;
+                selection-color: #ffffff;
+            }
+        """)
+
+        pal = combo.palette()
+        pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
+        pal.setColor(QPalette.ColorRole.WindowText, QColor(Qt.GlobalColor.black))
+        pal.setColor(QPalette.ColorRole.ButtonText, QColor(Qt.GlobalColor.black))
+        pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
+        pal.setColor(QPalette.ColorRole.Button, QColor(Qt.GlobalColor.white))
+        combo.setPalette(pal)
+
+        vista = combo.view()
+        v_pal = vista.palette()
+        v_pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
+        v_pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
+        vista.setPalette(v_pal)
+
+        self.window.label_17.setStyleSheet("""
+            QLabel {
+                background-color: transparent;
+                border: none;
+                color: #000000;
+                font-family: "Noto Sans";
+                font-size: 10pt;
+                font-weight: 600;
+            }
+        """)
+
+    def _conectar_senales(self):
+        self.window.pushButton_2.clicked.connect(self.buscar_csv)
+        self.window.pushButton.clicked.connect(self.ejecutar_analisis)
+        self.window.comboBox.currentTextChanged.connect(self.actualizar_grafico)
+
+    def buscar_csv(self):
         archivo, _ = QFileDialog.getOpenFileName(
             self.window,
-            "Seleccionar archivo CSV de espectro",
+            "Seleccionar archivo CSV",
             "",
             "Archivos CSV (*.csv);;Todos los archivos (*)",
         )
@@ -164,15 +316,11 @@ class MonitorEspectroApp:
     def _cargar_csv(self, ruta: str, mostrar_error: bool = True) -> bool:
         if not ruta:
             if mostrar_error:
-                QMessageBox.warning(self.window, "Archivo faltante", "Indicá una ruta de CSV.")
+                QMessageBox.warning(self.window, "Archivo", "Ingresá o seleccioná un archivo CSV.")
             return False
 
         try:
             df = pd.read_csv(ruta)
-            columnas_requeridas = {"canal", "potencia_dbm", "estado_sensor", "timestamp"}
-            faltantes = columnas_requeridas - set(df.columns)
-            if faltantes:
-                raise ValueError(f"Faltan columnas en el CSV: {', '.join(sorted(faltantes))}")
         except Exception as exc:
             if mostrar_error:
                 QMessageBox.critical(self.window, "Error al leer CSV", str(exc))
@@ -181,105 +329,130 @@ class MonitorEspectroApp:
         self.df = df
         canales = sorted(self.df["canal"].dropna().astype(str).unique().tolist())
 
-        canal_actual = self.window.comboBox.currentText()
+        canal_previo = self.window.comboBox.currentText()
         self.window.comboBox.blockSignals(True)
         self.window.comboBox.clear()
         self.window.comboBox.addItems(canales)
         if "C04" in canales:
             self.window.comboBox.setCurrentText("C04")
-        elif canal_actual in canales:
-            self.window.comboBox.setCurrentText(canal_actual)
+        elif canal_previo in canales:
+            self.window.comboBox.setCurrentText(canal_previo)
         self.window.comboBox.blockSignals(False)
 
         self.window.lbl_catidad_canales_grafica.setText(str(len(canales)))
         return True
 
-    def analizar(self) -> None:
+    def ejecutar_analisis(self):
         ruta = self.window.lineEdit.text().strip()
         if not self._cargar_csv(ruta, mostrar_error=True):
             return
-        self.actualizar_vista_canal()
+        self.actualizar_grafico()
 
-    def actualizar_vista_canal(self) -> None:
+    def actualizar_grafico(self):
         if self.df is None or self.df.empty:
             return
 
-        canal = self.window.comboBox.currentText().strip()
-        if not canal:
+        Canal_Usuario = self.window.comboBox.currentText().strip()
+        if not Canal_Usuario:
             return
 
-        umbral = float(self.window.doubleSpinBox.value())
-        ventana = int(self.window.spinBox.value())
+        Ventana_Usuario = int(self.window.spinBox.value())
+        Umbral_Usuario = float(self.window.doubleSpinBox.value())
 
-        df_limpio = limpiador(self.df)
-        mediciones = mediciones_canal(df_limpio, canal)
-        promedios = calcular_promedio(df_limpio, canal, ventana)
-        ocupacion, total_canal, umbral_canal = calcular_umbral(self.df, umbral, canal)
-        _, _, _, total_errores = calcular_errores(self.df, canal)
+        Archivo_Limpio = Limpiador(self.df)
+        Mediciones_Graficas = Mediciones(Archivo_Limpio, Canal_Usuario)
+        Promedio_Grafica = Promedio(Archivo_Limpio, Canal_Usuario, Ventana_Usuario)
+        Ocupacion_por_canal, Mediciones_totales, Mediciones_Umbral = Umbral(
+            self.df, Umbral_Usuario, Canal_Usuario
+        )
+        _, _, _, Total_Errores_Usuario = Errores(self.df, Canal_Usuario)
+        estado_canal = Estados(self.df, Canal_Usuario, Umbral_Usuario)
+        Lista = Estados_Todos(self.df, Umbral_Usuario)
 
-        ocupacion_canal = float(ocupacion.get(canal, 0.0))
+        ocupacion_valor = float(Ocupacion_por_canal.get(Canal_Usuario, 0.0))
         canales_totales = int(self.df["canal"].dropna().nunique())
 
         self.window.lbl_catidad_canales_grafica.setText(str(canales_totales))
-        self.window.lbl_promedio_grafica.setText(f"{ocupacion_canal:.1f} %")
-        self.window.lbl_fallos_cantidad_grafica.setText(str(total_errores))
+        self.window.lbl_promedio_grafica.setText(f"{ocupacion_valor:.1f} %")
+        self.window.lbl_fallos_cantidad_grafica.setText(str(Total_Errores_Usuario))
 
         self.window.label_17.setText(
-            f"Canal: {canal} | Ocupación: {ocupacion_canal:.1f}%\n"
-            f"Muestras > {umbral:.1f} dBm: {umbral_canal}/{total_canal}\n"
-            f"Errores en canal: {total_errores}"
+            f"Canal: {Canal_Usuario} | {ocupacion_valor:.1f}%\n"
+            f"Muestras > {Umbral_Usuario:.1f}: {Mediciones_Umbral}/{Mediciones_totales}\n"
+            f"Errores: {Total_Errores_Usuario} | {estado_canal}"
         )
 
-        self._dibujar_potencia(canal, mediciones, promedios, umbral)
-        self._dibujar_ocupacion(ocupacion, canal, umbral)
+        canales_unicos = self.df["canal"].dropna().astype(str).unique().tolist()
+        self.tabla_estados.setRowCount(len(canales_unicos))
 
-    def _dibujar_potencia(
-        self, canal: str, mediciones: list[float], promedios: list[float], umbral: float
-    ) -> None:
-        ax = self.canvas_potencia.ax
-        ax.clear()
+        fila_canal_activo = -1
+        for fila, canal_item in enumerate(canales_unicos):
+            ocup_val = float(Ocupacion_por_canal.get(canal_item, 0.0))
+            _, _, _, err_val = Errores(self.df, canal_item)
+            estado_val = Lista[fila] if fila < len(Lista) else Estados(self.df, canal_item, Umbral_Usuario)
 
-        if mediciones:
-            ax.plot(mediciones, label="Potencia (dBm)", linewidth=1.2)
-        if promedios:
-            x_prom = np.linspace(0, max(len(mediciones) - 1, 0), num=len(promedios))
-            ax.plot(x_prom, promedios, marker="o", markersize=3, linewidth=1.5, label="Prom. hora")
+            item_canal = QTableWidgetItem(canal_item)
+            item_ocup = QTableWidgetItem(f"{ocup_val:.1f}%")
+            item_err = QTableWidgetItem(str(err_val))
+            item_estado = QTableWidgetItem(estado_val)
 
-        ax.axhline(umbral, linestyle="--", linewidth=1.0, label=f"Umbral ({umbral:.1f} dBm)")
-        ax.set_title(f"Canal {canal} - Potencia y promedio", fontsize=9)
-        ax.set_ylabel("dBm", fontsize=8)
-        ax.tick_params(labelsize=7)
-        ax.grid(True, linestyle=":", alpha=0.5)
-        ax.legend(fontsize=7, loc="best")
+            item_canal.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            item_ocup.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            item_err.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            item_estado.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
+            self.tabla_estados.setItem(fila, 0, item_canal)
+            self.tabla_estados.setItem(fila, 1, item_ocup)
+            self.tabla_estados.setItem(fila, 2, item_err)
+            self.tabla_estados.setItem(fila, 3, item_estado)
+
+            if canal_item == Canal_Usuario:
+                fila_canal_activo = fila
+
+        if fila_canal_activo >= 0:
+            self.tabla_estados.selectRow(fila_canal_activo)
+            self.tabla_estados.scrollToItem(self.tabla_estados.item(fila_canal_activo, 0))
+
+        ax1 = self.canvas_potencia.ax
+        ax1.clear()
+        if Mediciones_Graficas:
+            ax1.plot(Mediciones_Graficas, label="Potencia (dBm)", linewidth=1.2)
+        if Promedio_Grafica:
+            x_prom = np.linspace(0, max(len(Mediciones_Graficas) - 1, 0), num=len(Promedio_Grafica))
+            ax1.plot(x_prom, Promedio_Grafica, marker="o", markersize=3, linewidth=1.5, label="Promedio")
+        ax1.axhline(Umbral_Usuario, linestyle="--", linewidth=1.0, label=f"Umbral ({Umbral_Usuario:.1f})")
+        ax1.set_title(f"Canal {Canal_Usuario} - Potencia y promedio", fontsize=9)
+        ax1.set_ylabel("dBm", fontsize=8)
+        ax1.tick_params(labelsize=7)
+        ax1.grid(True, linestyle=":", alpha=0.5)
+        ax1.legend(fontsize=7, loc="best")
         self.canvas_potencia.fig.tight_layout()
         self.canvas_potencia.draw()
 
-    def _dibujar_ocupacion(self, ocupacion: pd.Series, canal_activo: str, umbral: float) -> None:
-        ax = self.canvas_ocupacion.ax
-        ax.clear()
-
-        if not ocupacion.empty:
-            canales = ocupacion.index.astype(str).tolist()
-            valores = ocupacion.values.astype(float)
-            colores = ["#a855f7" if c == canal_activo else "#0284c7" for c in canales]
-            ax.bar(canales, valores, color=colores)
-
-        ax.set_title(f"Ocupación por canal (Umbral: {umbral:.1f} dBm)", fontsize=9)
-        ax.set_ylabel("%", fontsize=8)
-        ax.set_ylim(0, 105)
-        ax.tick_params(labelsize=7)
-        ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-
+        ax2 = self.canvas_ocupacion.ax
+        ax2.clear()
+        if not Ocupacion_por_canal.empty:
+            canales_idx = Ocupacion_por_canal.index.astype(str).tolist()
+            valores = Ocupacion_por_canal.values.astype(float)
+            colores = ["#a855f7" if c == Canal_Usuario else "#0284c7" for c in canales_idx]
+            ax2.bar(canales_idx, valores, color=colores)
+        ax2.set_title("Ocupación por canal (%)", fontsize=9)
+        ax2.set_ylabel("%", fontsize=8)
+        ax2.set_ylim(0, 105)
+        ax2.tick_params(labelsize=7)
+        ax2.grid(True, axis="y", linestyle=":", alpha=0.5)
         self.canvas_ocupacion.fig.tight_layout()
         self.canvas_ocupacion.draw()
 
-    def run(self) -> int:
-        self.window.show()
-        return self.app.exec()
+
+def main():
+    app = QApplication.instance() or QApplication(sys.argv)
+    app.setStyle("Fusion")
+    ui_path = str(Path(__file__).with_name("Grafico.ui"))
+    gui = VentanaPrincipal(ui_path)
+    gui.window.show()
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":
-    ui_file_path = str(Path(__file__).with_name("Grafico.ui"))
-    app = MonitorEspectroApp(ui_file_path)
-    sys.exit(app.run())
+    main()
