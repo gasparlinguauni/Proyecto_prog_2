@@ -285,10 +285,12 @@ class VentanaPrincipal:
 
         layout_f4.addWidget(self.tabla_estados)
      # APLICACIÓN DE ESTILOS VISUALES
+    # APLICACIÓN DE ESTILOS VISUALES
     def _aplicar_estilos_lectura(self):
-        #El selector de canales
+        # El selector de canales
         combo = self.window.comboBox
-        #Lo estetico 
+
+        # Estética del selector
         combo.setStyleSheet("""
             QComboBox {
                 background-color: #ffffff;
@@ -307,23 +309,32 @@ class VentanaPrincipal:
                 selection-color: #ffffff;
             }
         """)
-        #Se obtiene la paleta de colores del selector
+
+        # Se obtiene la paleta de colores del selector
         pal = combo.palette()
         pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.WindowText, QColor(Qt.GlobalColor.black))
         pal.setColor(QPalette.ColorRole.ButtonText, QColor(Qt.GlobalColor.black))
-        #Se coloca fondo blanco 
         pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
         pal.setColor(QPalette.ColorRole.Button, QColor(Qt.GlobalColor.white))
-        #Se aplica la paleta de colores 
+
+        # Se aplica la paleta
         combo.setPalette(pal)
-        # Se obtiene la vista desplegable del selector.
+
+        # Se obtiene la vista desplegable del selector
         vista = combo.view()
-        #Se configura los colores 
+
+        # Se obtiene la paleta de colores de la lista desplegable
+        v_pal = vista.palette()
+
+        # Se configuran los colores
         v_pal.setColor(QPalette.ColorRole.Text, QColor(Qt.GlobalColor.black))
         v_pal.setColor(QPalette.ColorRole.Base, QColor(Qt.GlobalColor.white))
+
+        # Se aplica la paleta
         vista.setPalette(v_pal)
-        #Se personaliza el estilo
+
+        # Se personaliza el estilo de la etiqueta
         self.window.label_17.setStyleSheet("""
             QLabel {
                 background-color: transparent;
@@ -356,36 +367,51 @@ class VentanaPrincipal:
             self.window.lineEdit.setText(archivo)
             #Carga el archivo 
             self._cargar_csv(archivo, mostrar_error=True)
-    # LECTURA Y PROCESAMIENTO INICIAL DEL CSV
+
+    # LECTURA Y PROCESAMIENTO INICIAL DEL CSV   
     def _cargar_csv(self, ruta: str, mostrar_error: bool = True) -> bool:
+        
+        # Se verifica que se haya indicado una ruta
         if not ruta:
             if mostrar_error:
                 QMessageBox.warning(self.window, "Archivo", "Ingresá o seleccioná un archivo CSV.")
             return False
 
         try:
+            ## Pandas lee el archivo CSV y almacena sus datos en un DataFrame
             df = pd.read_csv(ruta)
         except Exception as exc:
             if mostrar_error:
+                #Si ocurre un error, lo anuncia
                 QMessageBox.critical(self.window, "Error al leer CSV", str(exc))
             return False
-
+        #Se guardan los datos
         self.df = df
+        # Se obtienen los canales disponibles
+        # Se eliminan valores nulos, se convierten a texto
+        # y se eliminan los canales repetidos
         canales = sorted(self.df["canal"].dropna().astype(str).unique().tolist())
-
+        #Se guarda el canal que estaba seleccionado anteriormente
         canal_previo = self.window.comboBox.currentText()
+        #Se bloquea las señales del selector temporalmente 
         self.window.comboBox.blockSignals(True)
+        #Se eliminan los canales anteriores, limpiando
         self.window.comboBox.clear()
+        #Añade nuevos canales
         self.window.comboBox.addItems(canales)
         if "C04" in canales:
+            #Aca se coloca como ejemplo en canal 4
+            #se seleciona y se ve, si esta disponible
             self.window.comboBox.setCurrentText("C04")
+            #En caso de no estar disponible, se conserva el canal anterior
         elif canal_previo in canales:
             self.window.comboBox.setCurrentText(canal_previo)
+            #Se habilitan las señales
         self.window.comboBox.blockSignals(False)
-
+        # Se actualiza la cantidad de canales, que ahora mostrara en la pantalla
         self.window.lbl_catidad_canales_grafica.setText(str(len(canales)))
         return True
-
+    # EJECUCIÓN DEL ANÁLISIS
     def ejecutar_analisis(self):
         ruta = self.window.lineEdit.text().strip()
         if not self._cargar_csv(ruta, mostrar_error=True):
