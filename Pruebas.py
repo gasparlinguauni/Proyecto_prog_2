@@ -64,13 +64,8 @@ def Umbral(Archivo,Umbral,Canal):
 
     return Ocupacion,  len(Archivo_filtado[Archivo_filtado["canal"] == Canal]), len(Archivo_Filtado_Umbral[Archivo_Filtado_Umbral["canal"] == Canal])
 
-def main():
-    x = 2
-    umbral_dbm = -85
-    Canal = "C04"
-    Archivo = pd.read_csv("espectro.csv")
-    
-    ## Idea general para un canal
+def Estados(Archivo,Canal,umbral_dbm):
+        ## Idea general para un canal
 
     cantidad_de_mediciones_totales = len(Archivo[Archivo["canal"] == Canal])
     cantidad_de_mediciones_limpias = len(Limpiador(Archivo[Archivo["canal"] == Canal]))
@@ -107,6 +102,13 @@ def main():
         return "Actividad Horaria"
     else:
         return "actividad Nocturna"
+
+def main():
+    x = 2
+    umbral_dbm = -85
+    Canal = "C04"
+    Archivo = pd.read_csv("espectro.csv")
     
+
     
 main()

@@ -107,50 +107,58 @@ def Errores(Archivo,Canal):
     return Archivo_Mediciones_Error, Archivo_Potencia_Invalidas, Archivo_Estado_Desactivado, Total_Errores_Usuario
 
 def Estados(Archivo,Canal,umbral_dbm):
-        ## Idea general para un canal
-
+        
+    ## Le entra el archivo y los parametros del usuario para poder utilzar otras funciones del codigo y esta.
+    # Filtra para detreminar el parametro de 1 canal
     cantidad_de_mediciones_totales = len(Archivo[Archivo["canal"] == Canal])
     cantidad_de_mediciones_limpias = len(Limpiador(Archivo[Archivo["canal"] == Canal]))
 
-
+    
     if (cantidad_de_mediciones_totales > 0):
-        ##
+        ## Con saca el porsentaje de las mediciones faltantes y se superan el 10% retorna Reportes Faltantes
         if (((cantidad_de_mediciones_totales - cantidad_de_mediciones_limpias) / cantidad_de_mediciones_totales) > 0.10):
-                print("Reportes Faltantes")
+                return("Reportes Faltantes")
 
-
+    ## Usa el primer retorno de Umbral y lo filtra con el canal 
     Ocupacion_de_estaciones = Umbral(Archivo, umbral_dbm,Canal)[0]
     Ocupacion_de_estaciones = Ocupacion_de_estaciones.loc[Canal]
-
+    ## Compara si el prosentaje de ocupacion es mallor al 50% y si lo es retorna Ocupacion Persistente
     if ((Ocupacion_de_estaciones)>50):
          return "Ocupacion Persistente"
-    
-    Mediciones_Canal = Archivo[Archivo["canal"] == Canal].copy()
 
+    ## Crea una copia del archivo con el filtro por canal y luego trnasforma la columna hora en timestamp de pandas
+    Mediciones_Canal = Archivo[Archivo["canal"] == Canal].copy()
     Mediciones_Canal["hora"] = pd.to_datetime(Mediciones_Canal["timestamp"]).dt.hour
 
+    ## Agrupa las mediciones que estan entre las horas 6 y 18
     Cantidad_Mediciones_Dia = Mediciones_Canal[
         (Mediciones_Canal["hora"] >= 6) &
         (Mediciones_Canal["hora"] < 18)
     ]
-
+    ## Agrupa las mediciones que estan entre las horas 18 y 6
     Cantidad_Mediciones_Noche = Mediciones_Canal[
         (Mediciones_Canal["hora"] >= 18) |
         (Mediciones_Canal["hora"] < 6)
     ]
 
-
+    ##comapra si la cantidad de mediciones de dia son mas que las de noche.
+    # Y retorna su horario de mallor uso.
     if (len(Cantidad_Mediciones_Dia) > len(Cantidad_Mediciones_Noche)):
         return "Actividad Horaria"
     else:
         return "actividad Nocturna"
 
+
 def Estados_Todos(Archivo, Umbral_Usuario):
 
+    ## Le entra el archivco y el Umbral del usuario
+    #crea una lista para guardar los estados
     Lista_Estados = []
 
+    ## Filtra el archivo por canal
     Canales = Archivo["canal"].unique()
 
+    ##agrupa los estados de todos los canales y lo retorna
     for Canal in Canales:
         Estado_Canal = Estados(Archivo, Canal, Umbral_Usuario)
         Lista_Estados.append(Estado_Canal)
@@ -193,7 +201,7 @@ def main():
     #print("Archivo_Potencia_Invalidas",Archivo_Potencia_Invalidas)
     #print("Archivo_Estado_Desactivado",Archivo_Estado_Desactivado)
 
-
+    ## Lista el estado de todos los canales para el cuadro
     Lista = Estados_Todos(Archivo, Umbral_Usuario)
     
 
