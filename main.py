@@ -144,16 +144,22 @@ def Estados_Todos(Archivo, Umbral_Usuario):
 
     return Lista_Estados
 
-
+# CLASE PARA INTEGRAR GRÁFICOS DE MATPLOTLIB EN PYside6
 class CanvasGrafico(FigureCanvasQTAgg):
-    
+    #Se recibe el ancho, alto y la resolucion del grafico  
     def __init__(self, width=4.6, height=1.6, dpi=100):
+        #Se crea la figura Matplotlib con las dimensiones y resolucines especificas
         self.fig = Figure(figsize=(width, height), dpi=dpi)
+        #Se agerega un sistema de ejes a la figura
+        # el argumento 111, indica una fila,una columna y una posicion 
         self.ax = self.fig.add_subplot(111)
+        # Se inicializa FigureCanvas para integrar la figura
         super().__init__(self.fig)
+        # Se ajustan automáticamente los márgenes y espacios
+        # para evitar que los elementos del gráfico se superpongan.
         self.fig.tight_layout()
 
-
+# VENTANA PRINCIPAL 
 class VentanaPrincipal:
     #Constructor:Muestra la ventana y prepara los componentes 
     def __init__(self, ui_path: str):
@@ -170,7 +176,7 @@ class VentanaPrincipal:
         #Configuracion de controles y cambios
         self._configurar_controles()
         self._conectar_senales()
-    #Carga la interfaz  grafica
+    # CARGA DE LA INTERFAZ GRÁFICA
     def _cargar_ui(self, ui_path: str):
         #Se crea el cargador de archvio
         loader = QUiLoader()
@@ -185,7 +191,7 @@ class VentanaPrincipal:
         if win is None:
             raise RuntimeError("No se pudo cargar Grafico.ui")
         return win
-
+     # CONFIGURACIÓN INICIAL DE LOS CONTROLES
     def _configurar_controles(self):
         #Coloca el titulo de la ventana 
         self.window.setWindowTitle("Monitor de Ocupación del Espectro Radioeléctrico")
@@ -210,7 +216,7 @@ class VentanaPrincipal:
             self._cargar_csv(str(ruta_default.resolve()), mostrar_error=False)
 
         self._aplicar_estilos_lectura()
-
+    # CONFIGURACIÓN DE LA TABLA
     def _configurar_frame_4(self):
         # Se comprueba si el contenedor ya tiene un diseño establecido
         if self.window.frame_4.layout() is None:
@@ -278,7 +284,7 @@ class VentanaPrincipal:
         """)
 
         layout_f4.addWidget(self.tabla_estados)
-
+     # APLICACIÓN DE ESTILOS VISUALES
     def _aplicar_estilos_lectura(self):
         #El selector de canales
         combo = self.window.comboBox
@@ -328,14 +334,14 @@ class VentanaPrincipal:
                 font-weight: 600;
             }
         """)
-
+    # CONEXIÓN DE EVENTOS Y BOTONES
     def _conectar_senales(self):
         #Conecta con el boton de busqueda con la seleccion del archivo CSv
         self.window.pushButton_2.clicked.connect(self.buscar_csv)
         self.window.pushButton.clicked.connect(self.ejecutar_analisis)
         #Actualiza los graficos, cuando cambia el canal que se selecciono 
         self.window.comboBox.currentTextChanged.connect(self.actualizar_grafico)
-
+    # SELECCIÓN DEL ARCHIVO CSV
     def buscar_csv(self):
         # Abre el explorador de archivos para seleccionar un CSV
         archivo, _ = QFileDialog.getOpenFileName(
@@ -350,7 +356,7 @@ class VentanaPrincipal:
             self.window.lineEdit.setText(archivo)
             #Carga el archivo 
             self._cargar_csv(archivo, mostrar_error=True)
-
+    # LECTURA Y PROCESAMIENTO INICIAL DEL CSV
     def _cargar_csv(self, ruta: str, mostrar_error: bool = True) -> bool:
         if not ruta:
             if mostrar_error:
